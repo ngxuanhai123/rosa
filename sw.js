@@ -1,5 +1,5 @@
-﻿// HiHi Study - Unified Service Worker (Offline Cache & Performance)
-const CACHE_NAME = 'hihi-rosa-v2.0-catholic';
+﻿// Daily Holy Rosary - Service Worker (Offline Cache)
+const CACHE_NAME = 'hihi-rosa-v2.1-sanctuary';
 const CACHE_PREFIX = 'hihi-rosa-';
 const STATIC_ASSETS = [
   './',
@@ -61,9 +61,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML & Scripts: Network-first with Cache fallback
+  // 2. HTML & Scripts: Network-first (no HTTP cache on same-origin) with Cache fallback
+  const netReq = url.origin === self.location.origin
+    ? new Request(event.request, { cache: 'no-cache' })
+    : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(netReq)
       .then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
