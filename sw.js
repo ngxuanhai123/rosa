@@ -1,19 +1,22 @@
 ﻿// HiHi Study - Unified Service Worker (Offline Cache & Performance)
-const CACHE_NAME = 'hihi-rosa-v1.5';
+const CACHE_NAME = 'hihi-rosa-v2.0-catholic';
 const CACHE_PREFIX = 'hihi-rosa-';
 const STATIC_ASSETS = [
   './',
-  './hihi-leaderboard.js',
   './hihi-monitor.js',
   './index.html',
-  'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch(() => {});
+      return Promise.allSettled(
+        STATIC_ASSETS.map((asset) => {
+          const req = asset.startsWith('http') ? asset : new Request(asset, { cache: 'no-cache' });
+          return cache.add(req);
+        })
+      );
     })
   );
   self.skipWaiting();
