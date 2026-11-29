@@ -52,22 +52,28 @@ async function runTests() {
     recordResult('3. Cô lập vùng nhớ Cache Service Worker', false, e.message);
   }
 
-  // TEST 4: Kiểm tra đầy đủ 4 link audio Tiếng Việt và khả năng tải từ R2
+  // TEST 4: Kiểm tra đầy đủ 12 link audio CDN GitHub Pages + dự phòng R2
   try {
-    const vnVars = ['LINK_MUNG_VN', 'LINK_VUI_VN', 'LINK_THUONG_VN', 'LINK_SANG_VN'];
-    const urls = [];
-    for (const v of vnVars) {
-      const m = html.match(new RegExp(`const\\s+${v}\\s*=\\s*"([^"]+)"`));
-      if (m && m[1]) urls.push(m[1]);
+    const vars = [
+      'LINK_MUNG_VN', 'LINK_VUI_VN', 'LINK_THUONG_VN', 'LINK_SANG_VN',
+      'LINK_JOYFUL_EN', 'LINK_SORROWFUL_EN', 'LINK_GLORIOUS_EN', 'LINK_LUMINOUS_EN',
+      'LINK_JOYFUL_ID', 'LINK_SORROWFUL_ID', 'LINK_GLORIOUS_ID', 'LINK_LUMINOUS_ID'
+    ];
+    const resolved = {};
+    for (const v of vars) {
+      const m = html.match(new RegExp(`const\\s+${v}\\s*=\\s*GITHUB_AUDIO_CDN\\s*\\+\\s*"([^"]+)"`));
+      if (m && m[1]) resolved[v] = 'https://ngxuanhai123.github.io/rosa-audio/' + m[1];
     }
+    const urls = Object.values(resolved);
     const checks = await Promise.all(urls.map(async (u) => {
       const r = await fetch(u, { method: 'HEAD' });
       return r.ok && String(r.headers.get('content-type') || '').startsWith('audio/');
     }));
-    const passed = urls.length === 4 && checks.every(Boolean);
-    recordResult('4. Đầy đủ 4 file audio Kinh Mân Côi Tiếng Việt trên R2', passed, `Configured: ${urls.length}/4, Reachable audio/mpeg: ${checks.filter(Boolean).length}/4`);
+    const hasFallback = html.includes('const AUDIO_FALLBACK_R2') && html.includes('state.fallbackQueue');
+    const passed = urls.length === 12 && checks.every(Boolean) && hasFallback;
+    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên GitHub Pages CDN + R2 dự phòng', passed, `Configured: ${urls.length}/12, Reachable audio/*: ${checks.filter(Boolean).length}/12, Fallback: ${hasFallback}`);
   } catch (e) {
-    recordResult('4. Đầy đủ 4 file audio Kinh Mân Côi Tiếng Việt trên R2', false, e.message);
+    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên GitHub Pages CDN + R2 dự phòng', false, e.message);
   }
 
   // TEST 5: Kiểm tra volume mặc định là 50% (0.5) khi localStorage trống

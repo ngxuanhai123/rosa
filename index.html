@@ -1010,26 +1010,49 @@
 
   <script>
     // ============================================================
-    // 1. CẤU HÌNH LINK AUDIO (GIỮ NGUYÊN PHẦN URL MP3/M4A)
+    // 1. CẤU HÌNH LINK AUDIO (GITHUB PAGES CDN CHÍNH + R2 DỰ PHÒNG)
+    // Tránh giới hạn lượt đọc Class B & rate-limit r2.dev trên Cloudflare R2
     // ============================================================
 
-    // Link tiếng Việt (Năm Sự Vui, Thương, Mừng, Sáng)
-    const LINK_MUNG_VN   = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Mung.mp3";
-    const LINK_VUI_VN    = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Vui.mp3";
-    const LINK_THUONG_VN = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Thuong.mp3";
-    const LINK_SANG_VN   = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Sang.mp3";
+    const GITHUB_AUDIO_CDN = "https://ngxuanhai123.github.io/rosa-audio/";
 
-    // Link tiếng Anh (nếu có)
-    const LINK_JOYFUL_EN    = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Joyful%20Mysteries%20-%20Vui.m4a";
-    const LINK_SORROWFUL_EN = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Sorrowful%20Mysteries%20-%20Th%C6%B0%C6%A1ng.m4a";
-    const LINK_GLORIOUS_EN  = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Glorious%20Mysteries%20-%20%20M%E1%BB%ABng.m4a";
-    const LINK_LUMINOUS_EN  = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Luminous%20Mysteries%20-%20S%C3%A1ng.m4a";
+    // Nguồn chính trên GitHub Pages CDN (miễn phí, hỗ trợ 206 Range & iOS Safari MIME chuẩn, 0 R2 read)
+    const LINK_MUNG_VN   = GITHUB_AUDIO_CDN + "vi-glorious.mp3";
+    const LINK_VUI_VN    = GITHUB_AUDIO_CDN + "vi-joyful.mp3";
+    const LINK_THUONG_VN = GITHUB_AUDIO_CDN + "vi-sorrowful.mp3";
+    const LINK_SANG_VN   = GITHUB_AUDIO_CDN + "vi-luminous.mp3";
 
-    // Link tiếng Indo (nếu có)
-    const LINK_JOYFUL_ID    = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Gembira%20(%20Hari%20Senin%20%26%20Sabtu%20).m4a";
-    const LINK_SORROWFUL_ID = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Sedih%20(%20Hari%20Selasa%20%26%20Jumat%20).m4a";
-    const LINK_GLORIOUS_ID  = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Mulia%20(%20Hari%20Rabu%20%26%20Minggu%20).m4a";
-    const LINK_LUMINOUS_ID  = "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Terang%20(%20Hari%20Kamis%20).m4a";
+    const LINK_JOYFUL_EN    = GITHUB_AUDIO_CDN + "en-joyful.m4a";
+    const LINK_SORROWFUL_EN = GITHUB_AUDIO_CDN + "en-sorrowful.m4a";
+    const LINK_GLORIOUS_EN  = GITHUB_AUDIO_CDN + "en-glorious.m4a";
+    const LINK_LUMINOUS_EN  = GITHUB_AUDIO_CDN + "en-luminous.m4a";
+
+    const LINK_JOYFUL_ID    = GITHUB_AUDIO_CDN + "id-joyful.m4a";
+    const LINK_SORROWFUL_ID = GITHUB_AUDIO_CDN + "id-sorrowful.m4a";
+    const LINK_GLORIOUS_ID  = GITHUB_AUDIO_CDN + "id-glorious.m4a";
+    const LINK_LUMINOUS_ID  = GITHUB_AUDIO_CDN + "id-luminous.m4a";
+
+    // Nguồn dự phòng tự động trên Cloudflare R2 (chỉ dùng nếu CDN chính lỗi)
+    const AUDIO_FALLBACK_R2 = {
+      vi: {
+        joyful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Vui.mp3",
+        sorrowful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Thuong.mp3",
+        glorious: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Mung.mp3",
+        luminous: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Kinh%20Man%20Coi%20-%20Nam%20Su%20Sang.mp3"
+      },
+      en: {
+        joyful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Joyful%20Mysteries%20-%20Vui.m4a",
+        sorrowful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Sorrowful%20Mysteries%20-%20Th%C6%B0%C6%A1ng.m4a",
+        glorious: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Glorious%20Mysteries%20-%20%20M%E1%BB%ABng.m4a",
+        luminous: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/Luminous%20Mysteries%20-%20S%C3%A1ng.m4a"
+      },
+      id: {
+        joyful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Gembira%20(%20Hari%20Senin%20%26%20Sabtu%20).m4a",
+        sorrowful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Sedih%20(%20Hari%20Selasa%20%26%20Jumat%20).m4a",
+        glorious: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Mulia%20(%20Hari%20Rabu%20%26%20Minggu%20).m4a",
+        luminous: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Terang%20(%20Hari%20Kamis%20).m4a"
+      }
+    };
 
 
     // ============================================================
@@ -1528,6 +1551,10 @@
         return;
       }
 
+      const backupUrl = (AUDIO_FALLBACK_R2[state.lang] && AUDIO_FALLBACK_R2[state.lang][state.currentMystery]) || "";
+      state.fallbackQueue = (backupUrl && backupUrl !== item.url) ? [backupUrl] : [];
+      state.wantsAutoplay = !!autoplay;
+
       setPlayerEnabled(true);
       els.audio.src = item.url;
       els.audio.load();
@@ -1688,6 +1715,16 @@
     });
 
     els.audio.addEventListener("error", () => {
+      if (Array.isArray(state.fallbackQueue) && state.fallbackQueue.length > 0) {
+        const nextUrl = state.fallbackQueue.shift();
+        if (nextUrl) {
+          els.trackStatus.textContent = COPY[state.lang].loading;
+          els.audio.src = nextUrl;
+          els.audio.load();
+          if (state.wantsAutoplay) attemptAutoplay();
+          return;
+        }
+      }
       els.trackStatus.textContent = COPY[state.lang].loadError;
       setMessage(COPY[state.lang].loadError, "error");
       setPlayerEnabled(false);
