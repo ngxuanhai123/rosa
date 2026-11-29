@@ -52,6 +52,24 @@ async function runTests() {
     recordResult('3. Cô lập vùng nhớ Cache Service Worker', false, e.message);
   }
 
+  // TEST 4: Kiểm tra đầy đủ 4 link audio Tiếng Việt và khả năng tải từ R2
+  try {
+    const vnVars = ['LINK_MUNG_VN', 'LINK_VUI_VN', 'LINK_THUONG_VN', 'LINK_SANG_VN'];
+    const urls = [];
+    for (const v of vnVars) {
+      const m = html.match(new RegExp(`const\\s+${v}\\s*=\\s*"([^"]+)"`));
+      if (m && m[1]) urls.push(m[1]);
+    }
+    const checks = await Promise.all(urls.map(async (u) => {
+      const r = await fetch(u, { method: 'HEAD' });
+      return r.ok && String(r.headers.get('content-type') || '').startsWith('audio/');
+    }));
+    const passed = urls.length === 4 && checks.every(Boolean);
+    recordResult('4. Đầy đủ 4 file audio Kinh Mân Côi Tiếng Việt trên R2', passed, `Configured: ${urls.length}/4, Reachable audio/mpeg: ${checks.filter(Boolean).length}/4`);
+  } catch (e) {
+    recordResult('4. Đầy đủ 4 file audio Kinh Mân Côi Tiếng Việt trên R2', false, e.message);
+  }
+
   const passedCount = results.filter(r => r.passed).length;
   console.log('\n====================================================');
   console.log(`📊 KẾT QUẢ KIỂM THỬ: ${passedCount}/${results.length} bài test vượt qua`);
