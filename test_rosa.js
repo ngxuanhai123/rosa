@@ -70,6 +70,20 @@ async function runTests() {
     recordResult('4. Đầy đủ 4 file audio Kinh Mân Côi Tiếng Việt trên R2', false, e.message);
   }
 
+  // TEST 5: Kiểm tra volume mặc định là 50% (0.5) khi localStorage trống
+  try {
+    const hasDefaultHtmlVal = html.includes('id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.5"');
+    const resolveVol = (raw) => {
+      const parsed = (raw !== null && String(raw).trim() !== '') ? Number(raw) : NaN;
+      return Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 0.5;
+    };
+    const usesSafeNullCheck = html.includes('const rawSavedVolume = localStorage.getItem("rosary_volume");') && html.includes(': 0.5;');
+    const passed = hasDefaultHtmlVal && usesSafeNullCheck && resolveVol(null) === 0.5 && resolveVol('') === 0.5 && resolveVol('0') === 0 && resolveVol('0.8') === 0.8;
+    recordResult('5. Volume mặc định là 50% (tránh lỗi Number(null) === 0)', passed, `html50=${hasDefaultHtmlVal}, defaultOnNull=${resolveVol(null)}`);
+  } catch (e) {
+    recordResult('5. Volume mặc định là 50% (tránh lỗi Number(null) === 0)', false, e.message);
+  }
+
   const passedCount = results.filter(r => r.passed).length;
   console.log('\n====================================================');
   console.log(`📊 KẾT QUẢ KIỂM THỬ: ${passedCount}/${results.length} bài test vượt qua`);

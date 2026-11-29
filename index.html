@@ -995,7 +995,7 @@
             <div class="volume-row">
               <span aria-hidden="true">🔉</span>
               <label class="sr-only" for="volumeRange" id="volumeLabel">Âm lượng</label>
-              <input class="range" id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.9">
+              <input class="range" id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.5">
             </div>
 
             <div class="message" id="playerMessage" role="status" aria-live="polite"></div>
@@ -1733,10 +1733,12 @@
       if (!ORDER.includes(state.manualMystery)) state.manualMystery = "joyful";
       if (!['daily', 'manual'].includes(state.mode)) state.mode = "daily";
 
-      const savedVolume = Number(localStorage.getItem("rosary_volume"));
-      const volume = Number.isFinite(savedVolume) ? Math.min(1, Math.max(0, savedVolume)) : 0.9;
+      const rawSavedVolume = localStorage.getItem("rosary_volume");
+      const parsedVolume = (rawSavedVolume !== null && rawSavedVolume.trim() !== "") ? Number(rawSavedVolume) : NaN;
+      const volume = Number.isFinite(parsedVolume) ? Math.min(1, Math.max(0, parsedVolume)) : 0.5;
       els.audio.volume = volume;
-      els.volume.value = volume;
+      els.audio.muted = false;
+      els.volume.value = String(volume);
       setRangeProgress(els.volume, volume);
 
       const savedRate = Number(localStorage.getItem("rosary_rate"));
