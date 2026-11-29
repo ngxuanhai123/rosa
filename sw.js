@@ -1,5 +1,5 @@
-﻿// Daily Holy Rosary - Service Worker (Offline Cache)
-const CACHE_NAME = 'hihi-rosa-v2.4-sanctuary';
+﻿// Laterano Daily Holy Rosary - Service Worker (Offline Cache)
+const CACHE_NAME = 'hihi-rosa-v2.5-sanctuary';
 const CACHE_PREFIX = 'hihi-rosa-';
 const STATIC_ASSETS = [
   './',

@@ -1,5 +1,5 @@
 ﻿/**
- * TEST SUITE: HiHi Rosa (rosa)
+ * TEST SUITE: Laterano Daily Holy Rosary (rosa)
  * Kiểm thử độ ổn định & cấu hình
  */
 
@@ -16,7 +16,7 @@ function recordResult(name, passed, details) {
 
 async function runTests() {
   console.log('====================================================');
-  console.log('🧪 BẮT ĐẦU KIỂM THỬ DỰ ÁN: rosa (HiHi Rosa)');
+  console.log('🧪 BẮT ĐẦU KIỂM THỬ DỰ ÁN: rosa (Laterano Daily Holy Rosary)');
   console.log('====================================================\n');
 
   const dir = __dirname;
@@ -88,6 +88,19 @@ async function runTests() {
     recordResult('5. Volume mặc định là 50% (tránh lỗi Number(null) === 0)', passed, `html50=${hasDefaultHtmlVal}, defaultOnNull=${resolveVol(null)}`);
   } catch (e) {
     recordResult('5. Volume mặc định là 50% (tránh lỗi Number(null) === 0)', false, e.message);
+  }
+
+  // TEST 6: Kiểm tra thương hiệu Laterano Daily Holy Rosary & footer Laterano Study có hiệu ứng tim đập
+  try {
+    const hasTitle = html.includes('<title>Laterano Daily Holy Rosary</title>');
+    const hasBrandHeading = html.includes('<h1 class="brand-title">Laterano Daily Holy Rosary</h1>');
+    const hasMediaArtist = html.includes('artist: "Laterano Daily Holy Rosary"');
+    const hasFooter = html.includes('class="hihi-site-footer"') && html.includes('&copy; 2025 Laterano Study. Được phát triển với') && html.includes('bởi Xuân Hải');
+    const hasHeartPulse = html.includes('class="hihi-heart-icon"') && html.includes('@keyframes hihiHeartPulse') && html.includes('@media (prefers-reduced-motion: no-preference)');
+    const passed = hasTitle && hasBrandHeading && hasMediaArtist && hasFooter && hasHeartPulse;
+    recordResult('6. Thương hiệu Laterano Daily Holy Rosary & footer Laterano Study tim đập', passed, `title=${hasTitle}, h1=${hasBrandHeading}, footer=${hasFooter}, pulse=${hasHeartPulse}`);
+  } catch (e) {
+    recordResult('6. Thương hiệu Laterano Daily Holy Rosary & footer Laterano Study tim đập', false, e.message);
   }
 
   const passedCount = results.filter(r => r.passed).length;

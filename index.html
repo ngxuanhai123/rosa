@@ -25,7 +25,7 @@
       } catch (e) {}
     })();
   </script>
-  <title>Daily Holy Rosary</title>
+  <title>Laterano Daily Holy Rosary</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✝️</text></svg>">
 
   <style>
@@ -775,6 +775,7 @@
     }
 
     .footer {
+      margin: 0;
       display: flex;
       justify-content: center;
       color: var(--footer-color);
@@ -783,6 +784,56 @@
       font-weight: 600;
       letter-spacing: .16em;
       text-transform: uppercase;
+    }
+
+    .hihi-site-footer {
+      width: 100%;
+      margin: 2px auto 0;
+      padding: 15px 20px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .hihi-heart-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      color: #f43f5e;
+      vertical-align: middle;
+      transform-origin: center;
+    }
+
+    .hihi-heart-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hihi-heart-icon {
+        animation: hihiHeartPulse 1.35s ease-in-out infinite;
+        will-change: transform;
+      }
+    }
+
+    @keyframes hihiHeartPulse {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.3); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.22); }
+      70% { transform: scale(1); }
     }
 
     .sr-only {
@@ -822,6 +873,7 @@
       .theme-toggle { order: 2; width: 40px; height: 40px; }
       .date-chip { order: 3; width: 100%; padding: 8px 12px; font-size: .78rem; line-height: 1.25; }
       .brand-mark { width: 42px; height: 42px; font-size: 22px; }
+      .brand-title { white-space: normal; line-height: 1.2; }
       .brand-subtitle { display: none; }
       .main-card { border-radius: 23px; }
       .visual-panel { min-height: 305px; }
@@ -838,7 +890,7 @@
     }
 
     @media (max-width: 390px) {
-      .brand-title { font-size: 1.05rem; }
+      .brand-title { font-size: 0.96rem; }
       .date-chip { font-size: .74rem; }
       .segmented button { font-size: .76rem; }
       .mystery-grid { grid-template-columns: 1fr 1fr; }
@@ -847,11 +899,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
+      html { scroll-behavior: auto; }
+      .main-card, .autoplay-gate, .mystery-button, .segmented button, .mode-button, .icon-button, .speed-button, .primary-button, .theme-toggle {
+        transition-property: color, background-color, border-color, opacity;
       }
     }
 
@@ -908,7 +958,7 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">☩</div>
         <div class="brand-copy">
-          <h1 class="brand-title">Daily Holy Rosary</h1>
+          <h1 class="brand-title">Laterano Daily Holy Rosary</h1>
           <p class="brand-subtitle">Pray with peace, every day</p>
         </div>
       </div>
@@ -1005,7 +1055,16 @@
       <audio id="audioPlayer" preload="auto" autoplay playsinline controlsList="nodownload noplaybackrate"></audio>
     </section>
 
-    <footer class="footer">Ad Majorem Dei Gloriam</footer>
+    <p class="footer">Ad Majorem Dei Gloriam</p>
+    <footer class="hihi-site-footer">
+      <span>&copy; 2025 Laterano Study. Được phát triển với</span>
+      <span class="hihi-heart-icon" aria-label="trái tim" role="img">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </span>
+      <span>bởi Xuân Hải</span>
+    </footer>
   </main>
 
   <script>
@@ -1473,7 +1532,7 @@
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: item.name,
-          artist: "Daily Holy Rosary",
+          artist: "Laterano Daily Holy Rosary",
           album: COPY[state.lang].today,
           artwork: [
             { src: IMAGES[state.currentMystery], sizes: "1120x830", type: "image/svg+xml" }
