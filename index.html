@@ -1069,11 +1069,12 @@
 
   <script>
     // ============================================================
-    // 1. CẤU HÌNH LINK AUDIO (GITHUB PAGES CDN CHÍNH + R2 DỰ PHÒNG)
+    // 1. CẤU HÌNH LINK AUDIO (GITHUB PAGES CDN CHÍNH + RELEASES + R2 DỰ PHÒNG)
     // Tránh giới hạn lượt đọc Class B & rate-limit r2.dev trên Cloudflare R2
     // ============================================================
 
     const GITHUB_AUDIO_CDN = "https://ngxuanhai123.github.io/rosa-audio/";
+    const GITHUB_RELEASE_CDN = "https://github.com/ngxuanhai123/rosa/releases/download/audio-v1/";
 
     // Nguồn chính trên GitHub Pages CDN (miễn phí, hỗ trợ 206 Range & iOS Safari MIME chuẩn, 0 R2 read)
     const LINK_MUNG_VN   = GITHUB_AUDIO_CDN + "vi-glorious.mp3";
@@ -1610,8 +1611,13 @@
         return;
       }
 
-      const backupUrl = (AUDIO_FALLBACK_R2[state.lang] && AUDIO_FALLBACK_R2[state.lang][state.currentMystery]) || "";
-      state.fallbackQueue = (backupUrl && backupUrl !== item.url) ? [backupUrl] : [];
+      const fileName = item.url.startsWith(GITHUB_AUDIO_CDN) ? item.url.slice(GITHUB_AUDIO_CDN.length) : "";
+      const releaseUrl = fileName ? (GITHUB_RELEASE_CDN + fileName) : "";
+      const r2Url = (AUDIO_FALLBACK_R2[state.lang] && AUDIO_FALLBACK_R2[state.lang][state.currentMystery]) || "";
+      const ua = navigator.userAgent || "";
+      const isAppleWebKit = /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) || (/Safari/i.test(ua) && !/Chrome|CriOS|Edg|OPR|Android/i.test(ua));
+      const candidates = isAppleWebKit ? [r2Url, releaseUrl] : [releaseUrl, r2Url];
+      state.fallbackQueue = candidates.filter((u, idx, arr) => u && u !== item.url && arr.indexOf(u) === idx);
       state.wantsAutoplay = !!autoplay;
 
       setPlayerEnabled(true);

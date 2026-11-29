@@ -52,7 +52,7 @@ async function runTests() {
     recordResult('3. Cô lập vùng nhớ Cache Service Worker', false, e.message);
   }
 
-  // TEST 4: Kiểm tra đầy đủ 12 link audio CDN GitHub Pages + dự phòng R2
+  // TEST 4: Kiểm tra đầy đủ 12 file audio (VN/EN/ID) trên GitHub Pages CDN + GitHub Releases (audio-v1) + R2 dự phòng
   try {
     const vars = [
       'LINK_MUNG_VN', 'LINK_VUI_VN', 'LINK_THUONG_VN', 'LINK_SANG_VN',
@@ -62,18 +62,22 @@ async function runTests() {
     const resolved = {};
     for (const v of vars) {
       const m = html.match(new RegExp(`const\\s+${v}\\s*=\\s*GITHUB_AUDIO_CDN\\s*\\+\\s*"([^"]+)"`));
-      if (m && m[1]) resolved[v] = 'https://ngxuanhai123.github.io/rosa-audio/' + m[1];
+      if (m && m[1]) resolved[v] = m[1];
     }
-    const urls = Object.values(resolved);
-    const checks = await Promise.all(urls.map(async (u) => {
-      const r = await fetch(u, { method: 'HEAD' });
+    const files = Object.values(resolved);
+    const cdnChecks = await Promise.all(files.map(async (f) => {
+      const r = await fetch('https://ngxuanhai123.github.io/rosa-audio/' + f, { method: 'HEAD' });
       return r.ok && String(r.headers.get('content-type') || '').startsWith('audio/');
     }));
-    const hasFallback = html.includes('const AUDIO_FALLBACK_R2') && html.includes('state.fallbackQueue');
-    const passed = urls.length === 12 && checks.every(Boolean) && hasFallback;
-    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên GitHub Pages CDN + R2 dự phòng', passed, `Configured: ${urls.length}/12, Reachable audio/*: ${checks.filter(Boolean).length}/12, Fallback: ${hasFallback}`);
+    const releaseChecks = await Promise.all(files.map(async (f) => {
+      const r = await fetch('https://github.com/ngxuanhai123/rosa/releases/download/audio-v1/' + f, { method: 'HEAD' });
+      return r.ok;
+    }));
+    const hasFallback = html.includes('const GITHUB_RELEASE_CDN') && html.includes('const AUDIO_FALLBACK_R2') && html.includes('state.fallbackQueue');
+    const passed = files.length === 12 && cdnChecks.every(Boolean) && releaseChecks.every(Boolean) && hasFallback;
+    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên Pages CDN + Releases audio-v1 + R2 dự phòng', passed, `CDN audio/*: ${cdnChecks.filter(Boolean).length}/12, Release: ${releaseChecks.filter(Boolean).length}/12, Failover: ${hasFallback}`);
   } catch (e) {
-    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên GitHub Pages CDN + R2 dự phòng', false, e.message);
+    recordResult('4. Đầy đủ 12 file audio (VN/EN/ID) trên Pages CDN + Releases audio-v1 + R2 dự phòng', false, e.message);
   }
 
   // TEST 5: Kiểm tra volume mặc định là 50% (0.5) khi localStorage trống
