@@ -1,10 +1,14 @@
 ﻿// Laterano Daily Holy Rosary - Service Worker (Offline Cache)
-const CACHE_NAME = 'hihi-rosa-v2.6-sanctuary';
+const CACHE_NAME = 'hihi-rosa-v2.7-sanctuary';
 const CACHE_PREFIX = 'hihi-rosa-';
 const STATIC_ASSETS = [
   './',
   './hihi-monitor.js',
   './index.html',
+  './laterano-pwa.js',
+  './manifest.webmanifest',
+  './icons/icon.svg',
+  './icons/icon-192.png',
   'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap'
 ];
 
@@ -41,6 +45,8 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('fonts.') ||
     url.hostname.includes('cdnjs.') ||
     url.pathname.endsWith('.json') ||
+    url.pathname.endsWith('.webmanifest') ||
+    url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.mp3') ||
     url.pathname.endsWith('.m4a') ||
     url.pathname.endsWith('.webp') ||
