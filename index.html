@@ -1746,7 +1746,7 @@
     els.audio.addEventListener("loadedmetadata", () => {
       state.duration = els.audio.duration || 0;
       els.timeDuration.textContent = formatTime(state.duration);
-      els.trackStatus.textContent = COPY[state.lang].ready;
+      els.trackStatus.textContent = els.audio.paused ? COPY[state.lang].ready : COPY[state.lang].playing;
       restoreProgress();
     });
 
@@ -1773,6 +1773,17 @@
       updatePlayIcon(true);
       requestWakeLock();
       if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+    });
+
+    els.audio.addEventListener("playing", () => {
+      els.trackStatus.textContent = COPY[state.lang].playing;
+      updatePlayIcon(true);
+    });
+
+    els.audio.addEventListener("seeked", () => {
+      if (!els.audio.paused) {
+        els.trackStatus.textContent = COPY[state.lang].playing;
+      }
     });
 
     els.audio.addEventListener("pause", () => {
