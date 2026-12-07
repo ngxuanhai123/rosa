@@ -110,7 +110,8 @@ async function runTests() {
 
   // TEST 7: Kiểm tra tính toàn vẹn container MP4 (ftyp + moov không bị hỏng atom) trên Mulia (id-glorious.m4a)
   try {
-    const gloriousFile = resolved.LINK_GLORIOUS_ID || 'id-glorious.m4a';
+    const mGlorious = html.match(/const\s+LINK_GLORIOUS_ID\s*=\s*GITHUB_AUDIO_CDN\s*\+\s*"([^"]+)"/);
+    const gloriousFile = (mGlorious && mGlorious[1]) ? mGlorious[1] : 'id-glorious.m4a';
     const r = await fetch('https://ngxuanhai123.github.io/rosa-audio/' + gloriousFile, {
       headers: { Range: 'bytes=0-319999' }
     });
