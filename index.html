@@ -1104,7 +1104,7 @@
 
     const LINK_JOYFUL_ID    = GITHUB_AUDIO_CDN + "id-joyful.m4a";
     const LINK_SORROWFUL_ID = GITHUB_AUDIO_CDN + "id-sorrowful.m4a";
-    const LINK_GLORIOUS_ID  = GITHUB_AUDIO_CDN + "id-glorious.m4a";
+    const LINK_GLORIOUS_ID  = GITHUB_AUDIO_CDN + "id-glorious.m4a?v=2";
     const LINK_LUMINOUS_ID  = GITHUB_AUDIO_CDN + "id-luminous.m4a";
 
     // Nguồn dự phòng tự động trên Cloudflare R2 (chỉ dùng nếu CDN chính lỗi)
@@ -1124,7 +1124,7 @@
       id: {
         joyful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Gembira%20(%20Hari%20Senin%20%26%20Sabtu%20).m4a",
         sorrowful: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Sedih%20(%20Hari%20Selasa%20%26%20Jumat%20).m4a",
-        glorious: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Mulia%20(%20Hari%20Rabu%20%26%20Minggu%20).m4a",
+        glorious: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Mulia%20(%20Hari%20Rabu%20%26%20Minggu%20).m4a?v=2",
         luminous: "https://pub-68349844dd6d4ec5a3103816b64fec7a.r2.dev/DOA%20ROSARIO%20Peristiwa%20Terang%20(%20Hari%20Kamis%20).m4a"
       }
     };
@@ -1626,7 +1626,7 @@
         return;
       }
 
-      const fileName = item.url.startsWith(GITHUB_AUDIO_CDN) ? item.url.slice(GITHUB_AUDIO_CDN.length) : "";
+      const fileName = item.url.startsWith(GITHUB_AUDIO_CDN) ? item.url.slice(GITHUB_AUDIO_CDN.length).split("?")[0] : "";
       const releaseUrl = fileName ? (GITHUB_RELEASE_CDN + fileName) : "";
       const r2Url = (AUDIO_FALLBACK_R2[state.lang] && AUDIO_FALLBACK_R2[state.lang][state.currentMystery]) || "";
       const ua = navigator.userAgent || "";

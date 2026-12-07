@@ -70,7 +70,8 @@ async function runTests() {
       return r.ok && String(r.headers.get('content-type') || '').startsWith('audio/');
     }));
     const releaseChecks = await Promise.all(files.map(async (f) => {
-      const r = await fetch('https://github.com/ngxuanhai123/rosa/releases/download/audio-v1/' + f, { method: 'HEAD' });
+      const cleanName = f.split('?')[0];
+      const r = await fetch('https://github.com/ngxuanhai123/rosa/releases/download/audio-v1/' + cleanName, { method: 'HEAD' });
       return r.ok;
     }));
     const hasFallback = html.includes('const GITHUB_RELEASE_CDN') && html.includes('const AUDIO_FALLBACK_R2') && html.includes('state.fallbackQueue');
@@ -105,6 +106,44 @@ async function runTests() {
     recordResult('6. Thương hiệu Laterano Daily Holy Rosary & footer Laterano Study tim đập', passed, `title=${hasTitle}, h1=${hasBrandHeading}, footer=${hasFooter}, pulse=${hasHeartPulse}`);
   } catch (e) {
     recordResult('6. Thương hiệu Laterano Daily Holy Rosary & footer Laterano Study tim đập', false, e.message);
+  }
+
+  // TEST 7: Kiểm tra tính toàn vẹn container MP4 (ftyp + moov không bị hỏng atom) trên Mulia (id-glorious.m4a)
+  try {
+    const gloriousFile = resolved.LINK_GLORIOUS_ID || 'id-glorious.m4a';
+    const r = await fetch('https://ngxuanhai123.github.io/rosa-audio/' + gloriousFile, {
+      headers: { Range: 'bytes=0-319999' }
+    });
+    const buf = Buffer.from(await r.arrayBuffer());
+    let pos = 0, validBoxes = true, sawFtyp = false, sawMoov = false;
+    while (pos + 8 <= buf.length) {
+      const size = buf.readUInt32BE(pos);
+      const type = buf.toString('ascii', pos + 4, pos + 8);
+      if (size < 8 || !/^[\x20-\x7E]{4}$/.test(type)) { validBoxes = false; break; }
+      if (type === 'ftyp') sawFtyp = true;
+      if (type === 'moov') {
+        sawMoov = true;
+        // Kiểm tra các sub-box cấp 1 trong moov (mvhd, trak, udta...) đều hợp lệ
+        let sub = pos + 8;
+        const moovEnd = Math.min(pos + size, buf.length);
+        while (sub + 8 <= moovEnd) {
+          const sSize = buf.readUInt32BE(sub);
+          const sType = buf.toString('ascii', sub + 4, sub + 8);
+          if (sSize < 8 || sub + sSize > pos + size || !/^[\x20-\x7E]{4}$/.test(sType)) {
+            validBoxes = false;
+            break;
+          }
+          sub += sSize;
+        }
+      }
+      if (type === 'mdat') break;
+      pos += size;
+    }
+    const noMemLeak = !/INVALID_BUFFER_SIZE|PADDING_MODE/.test(buf.toString('latin1'));
+    const passed = (r.status === 206 || r.status === 200) && validBoxes && sawFtyp && sawMoov && noMemLeak;
+    recordResult('7. Toàn vẹn MP4 header (ftyp/moov) cho Mulia (Rabu & Minggu - id-glorious.m4a)', passed, `status=${r.status}, ftyp=${sawFtyp}, moov=${sawMoov}, validBoxes=${validBoxes}, clean=${noMemLeak}`);
+  } catch (e) {
+    recordResult('7. Toàn vẹn MP4 header (ftyp/moov) cho Mulia (Rabu & Minggu - id-glorious.m4a)', false, e.message);
   }
 
   const passedCount = results.filter(r => r.passed).length;

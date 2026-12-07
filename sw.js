@@ -1,5 +1,5 @@
 ﻿// Laterano Daily Holy Rosary - Service Worker (Offline Cache)
-const CACHE_NAME = 'hihi-rosa-v2.7-sanctuary';
+const CACHE_NAME = 'hihi-rosa-v2.8-sanctuary';
 const CACHE_PREFIX = 'hihi-rosa-';
 const STATIC_ASSETS = [
   './',
@@ -38,17 +38,25 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // 1. Cache fonts, audio and JSON vocabulary files with CacheFirst strategy
+  // Let browser media engine handle audio streams & HTTP Range requests natively (206 Partial Content)
+  if (
+    event.request.headers.has('range') ||
+    url.pathname.endsWith('.mp3') ||
+    url.pathname.endsWith('.m4a')
+  ) {
+    return;
+  }
+
+  // 1. Cache fonts, icons and JSON files with CacheFirst strategy
   if (
     url.hostname.includes('fonts.') ||
     url.hostname.includes('cdnjs.') ||
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.webmanifest') ||
     url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.mp3') ||
-    url.pathname.endsWith('.m4a') ||
     url.pathname.endsWith('.webp') ||
     url.pathname.endsWith('.svg')
   ) {
@@ -61,7 +69,7 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
-        }).catch(() => cached);
+        }).catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
       })
     );
     return;
