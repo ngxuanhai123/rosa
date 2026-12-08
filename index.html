@@ -179,11 +179,11 @@
     .app-shell {
       position: relative;
       z-index: 1;
-      width: min(1180px, 100%);
+      width: min(1360px, 100%);
       min-height: 100vh;
       min-height: 100svh;
       margin: 0 auto;
-      padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+      padding: calc(20px + var(--safe-top)) 24px calc(20px + var(--safe-bottom));
       display: grid;
       align-content: center;
       gap: 18px;
@@ -330,12 +330,12 @@
     .content-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.06fr) minmax(360px, .94fr);
-      min-height: 610px;
+      min-height: clamp(480px, 68dvh, 640px);
     }
 
     .visual-panel {
       position: relative;
-      min-height: 610px;
+      min-height: clamp(480px, 68dvh, 640px);
       overflow: hidden;
       background: #08111d;
       border-right: 1px solid var(--border);
@@ -859,7 +859,8 @@
     svg { width: 22px; height: 22px; fill: currentColor; }
 
     @media (max-width: 900px) {
-      .app-shell { width: min(720px, 100%); align-content: start; }
+      .app-shell { width: min(760px, 100%); align-content: start; }
+      .topbar { flex-wrap: wrap; }
       .content-grid { grid-template-columns: 1fr; min-height: 0; }
       .visual-panel {
         min-height: 360px;
