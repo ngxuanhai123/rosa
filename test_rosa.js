@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const results = [];
 function recordResult(name, passed, details) {
@@ -145,6 +146,210 @@ async function runTests() {
     recordResult('7. Toàn vẹn MP4 header (ftyp/moov) cho Mulia (Rabu & Minggu - id-glorious.m4a)', passed, `status=${r.status}, ftyp=${sawFtyp}, moov=${sawMoov}, validBoxes=${validBoxes}, clean=${noMemLeak}`);
   } catch (e) {
     recordResult('7. Toàn vẹn MP4 header (ftyp/moov) cho Mulia (Rabu & Minggu - id-glorious.m4a)', false, e.message);
+  }
+
+  // TEST 8: Chuyển ngôn ngữ luôn bắt đầu đọc lại từ đầu (0:00), không bị lưu nhầm hay nối tiếp vị trí cũ
+  try {
+    const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    const playerScript = scriptMatches.map(m => m[1]).find(s => s.includes('function changeLanguage'));
+    if (!playerScript) throw new Error('Không tìm thấy script player trong index.html');
+
+    const storage = new Map();
+    const localStorage = {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => storage.set(k, String(v)),
+      removeItem: (k) => storage.delete(k)
+    };
+
+    const makeEl = (tag, extra = {}) => {
+      const listeners = {};
+      const classes = new Set();
+      return Object.assign({
+        tagName: tag.toUpperCase(),
+        textContent: '',
+        innerHTML: '',
+        value: '0',
+        alt: '',
+        src: '',
+        disabled: false,
+        dataset: {},
+        style: { setProperty() {} },
+        classList: {
+          toggle(c, force) {
+            if (force === undefined) {
+              if (classes.has(c)) { classes.delete(c); return false; }
+              classes.add(c); return true;
+            }
+            if (force) classes.add(c); else classes.delete(c);
+            return !!force;
+          },
+          contains: (c) => classes.has(c)
+        },
+        setAttribute() {},
+        removeAttribute(attr) { if (attr === 'src') this.src = ''; },
+        focus() {},
+        appendChild(child) { this._children = this._children || []; this._children.push(child); },
+        addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+        dispatch(type, evt = {}) { (listeners[type] || []).forEach(fn => fn(evt)); }
+      }, extra);
+    };
+
+    const audio = makeEl('audio', {
+      currentTime: 0,
+      duration: 1200,
+      readyState: 0,
+      paused: true,
+      ended: false,
+      muted: false,
+      volume: 0.5,
+      playbackRate: 1,
+      playCalls: 0,
+      load() {
+        this.readyState = 0;
+        this.currentTime = 0;
+      },
+      pause() {
+        if (!this.paused) {
+          this.paused = true;
+          this.dispatch('pause');
+        }
+      },
+      play() {
+        this.playCalls += 1;
+        this.paused = false;
+        this.dispatch('play');
+        return Promise.resolve();
+      }
+    });
+
+    const ids = {
+      audioPlayer: audio,
+      dateDisplay: makeEl('div'),
+      todayLabel: makeEl('div'),
+      mysteryImage: makeEl('img'),
+      mysteryName: makeEl('h2'),
+      mysterySubtitle: makeEl('p'),
+      languageLabel: makeEl('p'),
+      mysteryLabel: makeEl('p'),
+      mysteryGrid: makeEl('div'),
+      dailyModeButton: makeEl('button'),
+      trackName: makeEl('p'),
+      trackStatus: makeEl('p'),
+      progressRange: makeEl('input'),
+      volumeRange: makeEl('input'),
+      timeCurrent: makeEl('span'),
+      timeDuration: makeEl('span'),
+      playButton: makeEl('button'),
+      playIcon: makeEl('svg'),
+      backButton: makeEl('button'),
+      forwardButton: makeEl('button'),
+      muteButton: makeEl('button'),
+      volumeIcon: makeEl('svg'),
+      speedButton: makeEl('button'),
+      playerMessage: makeEl('div'),
+      progressLabel: makeEl('label'),
+      volumeLabel: makeEl('label'),
+      autoplayGate: makeEl('div'),
+      autoplayTitle: makeEl('h2'),
+      autoplayText: makeEl('p'),
+      autoplayStartButton: makeEl('button')
+    };
+
+    const langButtons = ['vi', 'en', 'id'].map(l => makeEl('button', { dataset: { lang: l } }));
+    const document = {
+      documentElement: { lang: 'vi' },
+      visibilityState: 'visible',
+      getElementById: (id) => ids[id] || makeEl('div'),
+      querySelectorAll: (sel) => {
+        if (sel === '[data-lang]') return langButtons;
+        if (sel === '[data-mystery]') return ids.mysteryGrid._children || [];
+        return [];
+      },
+      createElement: (tag) => makeEl(tag),
+      addEventListener() {}
+    };
+
+    // Chuẩn bị sẵn tiến độ cũ cho cả vi (180s) và en (410s)
+    const d = new Date().getDay();
+    const todayMystery = (d === 1 || d === 6) ? 'joyful' : (d === 2 || d === 5) ? 'sorrowful' : (d === 4 ? 'luminous' : 'glorious');
+    localStorage.setItem('rosary_lang', 'vi');
+    localStorage.setItem(`rosary_progress_vi_${todayMystery}`, JSON.stringify({ time: 180, duration: 1200, savedAt: Date.now() }));
+    localStorage.setItem(`rosary_progress_en_${todayMystery}`, JSON.stringify({ time: 410, duration: 1300, savedAt: Date.now() }));
+
+    const sandbox = {
+      console,
+      localStorage,
+      document,
+      window: { addEventListener() {} },
+      navigator: { userAgent: 'Mozilla/5.0 Chrome/120' },
+      Intl,
+      Date,
+      Math,
+      Number,
+      Array,
+      Object,
+      String,
+      JSON,
+      Promise,
+      encodeURIComponent,
+      setTimeout: () => 1,
+      clearTimeout: () => {},
+      HTMLInputElement: function() {},
+      HTMLButtonElement: function() {}
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(playerScript, sandbox);
+
+    // 1. Lần mở đầu tiên ở vi: metadata load xong phải khôi phục đúng 180s
+    audio.readyState = 4;
+    audio.duration = 1200;
+    audio.dispatch('loadedmetadata');
+    const initRestoredVi = audio.currentTime === 180;
+
+    // 2. Đang nghe vi tới 325s -> chuyển ngôn ngữ sang en
+    audio.currentTime = 325;
+    langButtons[1].dispatch('click'); // en
+    const savedViAfterSwitch = JSON.parse(localStorage.getItem(`rosary_progress_vi_${todayMystery}`) || '{}').time === 325;
+    const clearedEnStorage = localStorage.getItem(`rosary_progress_en_${todayMystery}`) === null;
+    audio.readyState = 4;
+    audio.duration = 1300;
+    audio.dispatch('loadedmetadata');
+    const enStartedFromZero = audio.currentTime === 0 && ids.timeCurrent.textContent === '0:00';
+
+    // 3. Nghe en tới 95s -> chuyển sang id (bị lỗi CDN đầu tiên -> failover sang nguồn dự phòng -> vẫn phải bắt đầu từ 0:00)
+    audio.currentTime = 95;
+    langButtons[2].dispatch('click'); // id
+    audio.dispatch('error'); // kích hoạt failover URL
+    audio.readyState = 4;
+    audio.duration = 1400;
+    audio.dispatch('loadedmetadata');
+    const idStartedFromZeroAfterFailover = audio.currentTime === 0 && ids.timeCurrent.textContent === '0:00';
+
+    // 4. Chuyển ngược về lại vi (dù trước đó vi đã lưu 325s) -> phải bắt đầu lại từ 0:00
+    audio.currentTime = 50;
+    langButtons[0].dispatch('click'); // vi
+    audio.readyState = 4;
+    audio.duration = 1200;
+    audio.dispatch('loadedmetadata');
+    const backToViStartedFromZero = audio.currentTime === 0 && ids.timeCurrent.textContent === '0:00';
+
+    // 5. Bấm lại chính ngôn ngữ đang chọn (vi ở 42s) -> không reset về 0
+    audio.currentTime = 42;
+    langButtons[0].dispatch('click'); // vi again
+    const sameLangKeptTime = audio.currentTime === 42;
+
+    // 6. Sau khi chuyển ngôn ngữ, người dùng chủ động bấm Pause vẫn cập nhật trạng thái và lưu tiến độ đúng
+    ids.playButton.dispatch('click');
+    const manualPauseWorks = audio.paused === true && JSON.parse(localStorage.getItem(`rosary_progress_vi_${todayMystery}`) || '{}').time === 42;
+
+    const passed = initRestoredVi && savedViAfterSwitch && clearedEnStorage && enStartedFromZero && idStartedFromZeroAfterFailover && backToViStartedFromZero && sameLangKeptTime && manualPauseWorks;
+    recordResult(
+      '8. Chuyển ngôn ngữ luôn đọc lại từ đầu (0:00), không lưu chéo hay nối tiếp vị trí cũ',
+      passed,
+      `initResume=${initRestoredVi}, savedOldVi=${savedViAfterSwitch}, clearedEn=${clearedEnStorage}, enFrom0=${enStartedFromZero}, idFailoverFrom0=${idStartedFromZeroAfterFailover}, backViFrom0=${backToViStartedFromZero}, sameLangKept=${sameLangKeptTime}, manualPause=${manualPauseWorks}`
+    );
+  } catch (e) {
+    recordResult('8. Chuyển ngôn ngữ luôn đọc lại từ đầu (0:00), không lưu chéo hay nối tiếp vị trí cũ', false, e.message);
   }
 
   const passedCount = results.filter(r => r.passed).length;
